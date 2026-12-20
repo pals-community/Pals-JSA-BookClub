@@ -3,7 +3,6 @@ import { VOLUME_STORAGE_KEY } from '../constants'
 import type { LocalStorageCells } from '../types/components'
 
 export const localStorageContext = ultraCompState({
-
     volume: 1,
 
     restore: ({ volume }: LocalStorageCells) => {
@@ -28,7 +27,6 @@ export const localStorageContext = ultraCompState({
             console.warn('Could not store the volume:', err)
         }
     },
-    
 })
 
 localStorageContext.restore()

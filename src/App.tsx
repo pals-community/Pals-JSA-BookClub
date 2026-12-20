@@ -17,7 +17,6 @@ import { ultraPageTheme } from './hooks/ultra-page-theme'
 import { ultraSignal } from './hooks/ultra-signal'
 
 export function App() {
-    
     const specter = createSpecterMode()
     ultraPageTheme(specter.active)
 
