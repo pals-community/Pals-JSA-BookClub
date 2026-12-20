@@ -11,7 +11,9 @@
     "dev": "vite",
     "build": "pnpm run typecheck && vite build",
     "typecheck": "tsc",
-    "lint": "oxlint src",
+    "lint": "oxlint src && pnpm run format:check",
+    "format": "prettier --write \"src/**/*.tsx\"",
+    "format:check": "prettier --check \"src/**/*.tsx\"",
     "preview": "vite preview",
     "clear-ratings": "node --env-file=.env.local scripts/clear_ratings.ts",
     "clear-ratings:yes": "node --env-file=.env.local scripts/clear_ratings.ts --yes",
@@ -26,6 +28,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "oxlint": "^1.97.0",
+    "prettier": "3.10.3",
     "typescript": "^7",
     "vite": "^8.3.8"
   }
