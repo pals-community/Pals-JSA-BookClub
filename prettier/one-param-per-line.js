@@ -4,12 +4,12 @@ import { printers } from 'prettier/plugins/estree'
 const { breakParent } = builders
 const { estree } = printers
 
-const isMultiKeyParameter = ({ node, key, parent }) => {
-    return node.type === 'ObjectPattern' &&
-    node.properties.length > 1 &&
-    key !== 'id' &&
-    Array.isArray(parent.params) &&
-    parent.params.includes(node)
+const isMultiKeyPattern = (node) => node.type === 'ObjectPattern' && node.properties.length > 1
+
+const shouldBreak = ({ node, parent }) => {
+    return Array.isArray(parent?.params) &&
+    parent.params.includes(node) &&
+    (parent.params.length > 1 || isMultiKeyPattern(node))
 }
 
 const forceBreak = (doc) => {
@@ -24,7 +24,7 @@ export default {
             ...estree,
             print(path, ...rest) {
                 const doc = estree.print(path, ...rest)
-                return isMultiKeyParameter(path) ? forceBreak(doc) : doc
+                return shouldBreak(path) ? forceBreak(doc) : doc
             },
         },
     },

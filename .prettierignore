@@ -1,6 +1,7 @@
-# Prettier only formats .tsx files
+# Prettier only formats .ts and .tsx files
 **/*
 !**/
+!**/*.ts
 !**/*.tsx
 node_modules/
 dist/
