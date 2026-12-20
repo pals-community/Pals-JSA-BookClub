@@ -1,0 +1,139 @@
+.shelf {
+    visibility: hidden;
+    max-height: 0;
+    overflow: hidden;
+    color: var(--color-cream);
+    font-family: var(--body-font);
+}
+
+:global(html.entered) .shelf {
+    animation: shelf-in var(--shelf-fade-time) ease var(--shelf-delay) forwards;
+}
+
+@keyframes shelf-in {
+    from { opacity: 0; visibility: visible; max-height: none; overflow: visible; }
+    to   { opacity: 1; visibility: visible; max-height: none; overflow: visible; }
+}
+
+.header {
+    padding: 4rem 1rem 2.5rem;
+    text-align: center;
+}
+
+.sign {
+    position: relative;
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+.sticker {
+    position: absolute;
+    top: -2.75rem;
+    left: -0.5rem;
+    width: 4.5rem;
+    rotate: -12deg;
+}
+
+.header .discord {
+    margin-top: 1.25rem;
+}
+
+.title {
+    margin: 0;
+}
+
+.titlePlate {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: 0 12px 30px var(--shade-60);
+}
+
+.member,
+.notice {
+    margin: 0.9rem 0 0;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 4px var(--color-text-shadow);
+}
+
+.notice {
+    color: var(--color-notice);
+}
+
+.notice:empty {
+    display: none;
+}
+
+.change {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.grid {
+    --columns: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 17.5rem));
+    justify-content: center;
+    gap: 4rem 2.5rem;
+    margin: 0;
+    padding: 0 1rem 6rem;
+    list-style: none;
+}
+
+@media (min-width: 40rem) {
+    .grid {
+        --columns: 2;
+    }
+}
+
+@media (min-width: 48rem) {
+    .sticker {
+        top: -3rem;
+        left: -1.5rem;
+        width: 6rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .grid {
+        --columns: var(--wide-columns);
+    }
+
+    .masthead {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 40rem) 13rem;
+        justify-content: center;
+        align-items: center;
+        column-gap: 2rem;
+    }
+
+    .sign {
+        grid-area: 1 / 2;
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (min-width: 80rem) {
+    .grid {
+        column-gap: 4rem;
+    }
+
+    .shelf {
+        padding: 0 6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :global(html.entered) .shelf {
+        animation: none;
+        visibility: visible;
+        max-height: none;
+        overflow: visible;
+    }
+}
