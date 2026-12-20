@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/ratings",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/votes",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/club",
+      "destination": "/api"
+    }
+  ]
+}
