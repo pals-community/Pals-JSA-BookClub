@@ -1,0 +1,36 @@
+.logo {
+    height: auto;
+    filter: drop-shadow(0 4px 10px var(--shade-65));
+}
+
+.tag {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--color-cream);
+    font: 0.95rem/1.4 var(--body-font);
+    filter: drop-shadow(0 4px 10px var(--shade-65));
+}
+
+.icon {
+    width: 1.25rem;
+    height: auto;
+}
+
+.stack {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+}
+
+.stack .logo {
+    width: 11rem;
+}
+
+@media (max-height: 40rem) {
+    .stack .logo {
+        width: 7rem;
+    }
+}
