@@ -27,6 +27,12 @@ export const MEMBER_STORAGE_KEY = 'jsa-bookclub:member'
 export const VOLUME_STORAGE_KEY = 'jsa-bookclub:volume'
 export const SCORE_STEP = 0.5
 export const MAX_SCORE = 5
-export const SCORES = Array.from({ length: MAX_SCORE / SCORE_STEP }, (_, i) => (i + 1) * SCORE_STEP)
+export const SCORES = Array.from(
+    { length: MAX_SCORE / SCORE_STEP },
+    (
+        _,
+        i,
+    ) => (i + 1) * SCORE_STEP,
+)
 export const REQUEST_TIMEOUT_MS = 10_000
 export const SWIPE_PIXELS = 50

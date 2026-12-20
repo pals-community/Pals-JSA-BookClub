@@ -22,7 +22,10 @@ export function countVotes(count: number): string {
     return `${count} ${count === 1 ? 'vote' : 'votes'}`
 }
 
-export function describeClubScore(average: number, count: number): string {
+export function describeClubScore(
+    average: number,
+    count: number,
+): string {
     return `Club ${average.toFixed(1)} from ${countVotes(count)}`
 }
 
