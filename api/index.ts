@@ -1,9 +1,11 @@
 import express from "express";
 import { checkCode, RETRY_AFTER_S } from "../server/club-code.ts";
+import { readCurrentPicks, readScheduledPicks, savePicks } from "../server/picks.ts";
 import { isComic, readRatings, readVotes, saveRating } from "../server/ratings.ts";
 import { clientIp, getRedis } from "../server/shared.ts";
 import { CLUB_CODE_MAX_LENGTH } from "../src/constants.ts";
 import { canViewVotes, isScore, memberKey } from "../src/utils/rating-rules.ts";
+import { isWeek, weekOf } from "../src/utils/week.ts";
 
 //CONSTANTS
 
@@ -18,6 +20,7 @@ const HTTP_CODES = {
 } as const;
 
 const JSON_SIZE_LIMIT = '1kb';
+const PICKS_SIZE_LIMIT = '16kb';
 
 //HELPERS
 
@@ -63,6 +66,7 @@ function createApp(){
   //MIDDLEWARES
 
   const body = express.json({ limit: JSON_SIZE_LIMIT });
+  const picksBody = express.json({ limit: PICKS_SIZE_LIMIT });
 
   app.use("/api", (_req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -125,6 +129,66 @@ function createApp(){
       res.json({ votes: await readVotes(db, comic) });
     } catch (error) {
       console.error("Could not read the votes:", error);
+      res.sendStatus(HTTP_CODES.BAD_GATEWAY);
+    }
+
+  });
+
+  app.get("/api/picks", async (_req, res) => {
+    const db = getRedis();
+    if (!db) {
+      res.sendStatus(HTTP_CODES.SERVICE_UNAVAILABLE);
+      return;
+    }
+    try {
+      res.json({ comics: await readCurrentPicks(db, weekOf(new Date())) });
+    } catch (error) {
+      console.error("Could not read the picks:", error);
+      res.sendStatus(HTTP_CODES.BAD_GATEWAY);
+    }
+  });
+
+  app.post("/api/picks/scheduled", body, async (req, res) => {
+
+    if (!canViewVotes(req.body?.name)) {
+      res.sendStatus(HTTP_CODES.FORBIDDEN);
+      return;
+    }
+
+    try {
+      const db = await requireClubCode(req, res);
+      if (!db) return;
+      const week = weekOf(new Date());
+      res.json({ week, weeks: await readScheduledPicks(db, week) });
+    } catch (error) {
+      console.error("Could not read the scheduled picks:", error);
+      res.sendStatus(HTTP_CODES.BAD_GATEWAY);
+    }
+
+  });
+
+  app.post("/api/picks", picksBody, async (req, res) => {
+
+    const week = req.body?.week;
+    const comics = req.body?.comics;
+    const current = weekOf(new Date());
+    if (!isWeek(week) || week < current || !Array.isArray(comics) || !comics.every(isComic)) {
+      res.sendStatus(HTTP_CODES.BAD_REQUEST);
+      return;
+    }
+
+    if (!canViewVotes(req.body?.name)) {
+      res.sendStatus(HTTP_CODES.FORBIDDEN);
+      return;
+    }
+
+    try {
+      const db = await requireClubCode(req, res);
+      if (!db) return;
+      await savePicks(db, week, comics);
+      res.json({ comics: await readCurrentPicks(db, current) });
+    } catch (error) {
+      console.error("Could not save the picks:", error);
       res.sendStatus(HTTP_CODES.BAD_GATEWAY);
     }
 

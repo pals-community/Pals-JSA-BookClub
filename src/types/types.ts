@@ -22,6 +22,11 @@ export interface Vote {
     score: number
 }
 
+export interface ScheduledPicks {
+    week: string
+    weeks: Weeks
+}
+
 export interface Member {
     name: string
     code: string
@@ -47,3 +52,8 @@ export interface RecapEra {
     grade: RecapGrade
     beats: RecapBeat[]
 }
+
+export type Weeks = Record<
+    string,
+    Comic['id'][]
+>
