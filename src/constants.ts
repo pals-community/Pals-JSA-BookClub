@@ -23,6 +23,7 @@ export const PARADE_STRIP_COPIES = 2
 export const NAME_MAX_LENGTH = 16
 export const CLUB_CODE_MAX_LENGTH = 100
 export const VOTES_VIEWER_KEYS = ['amin perez', 'haydens hideout']
+export const PICK_WEEKS_AHEAD = 8
 export const MEMBER_STORAGE_KEY = 'jsa-bookclub:member'
 export const VOLUME_STORAGE_KEY = 'jsa-bookclub:volume'
 export const SCORE_STEP = 0.5

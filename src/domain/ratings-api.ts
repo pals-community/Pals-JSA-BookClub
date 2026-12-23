@@ -1,5 +1,5 @@
 import { REQUEST_TIMEOUT_MS } from '../constants'
-import type { Member, Rating, Vote } from '../types/types'
+import type { Member, Rating, ScheduledPicks, Vote } from '../types/types'
 import { ApiError } from '../utils/api-errors'
 
 async function request(
@@ -51,6 +51,27 @@ export async function fetchVotes(
     const res = await post('/api/votes', { ...member, comic })
     const { votes } = await res.json()
     return votes
+}
+
+export async function fetchPicks(): Promise<string[]> {
+    const res = await request('/api/picks')
+    const { comics } = await res.json()
+    return comics
+}
+
+export async function fetchScheduledPicks(member: Member): Promise<ScheduledPicks> {
+    const res = await post('/api/picks/scheduled', member)
+    return res.json()
+}
+
+export async function postPicks(
+    member: Member,
+    week: string,
+    picked: string[],
+): Promise<string[]> {
+    const res = await post('/api/picks', { ...member, week, comics: picked })
+    const { comics } = await res.json()
+    return comics
 }
 
 export async function checkClubCode(code: string): Promise<void> {

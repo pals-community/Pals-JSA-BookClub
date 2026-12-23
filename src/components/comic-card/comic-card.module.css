@@ -8,6 +8,10 @@
     text-align: center;
 }
 
+.card[hidden] {
+    display: none;
+}
+
 .card::before {
     content: '';
     position: absolute;

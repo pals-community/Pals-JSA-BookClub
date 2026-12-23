@@ -7,6 +7,7 @@ import {
 } from '../../constants'
 import { COMICS } from '../../data/comics'
 import type { ShelfProps } from '../../types/components'
+import type { Comic } from '../../types/types'
 import { AvatarParade } from '../avatar-parade/avatar-parade'
 import { DiscordTag } from '../brand-logo/discord-tag'
 import { PalsLogo } from '../brand-logo/pals-logo'
@@ -14,6 +15,9 @@ import { ComicCard } from '../comic-card/comic-card'
 import { Hosts } from '../hosts/hosts'
 import { RatingDialog } from '../rating-dialog/rating-dialog'
 import { VotesDialog } from '../votes-dialog/votes-dialog'
+import { PickButton } from './pick-button'
+import { PicksDialog } from './picks-dialog'
+import { ShowAllToggle } from './show-all-toggle'
 import styles from './shelf.module.css'
 
 export function Shelf({
@@ -31,6 +35,16 @@ export function Shelf({
     const paintNotice = ($notice: HTMLElement) => {
         const text = shelf.status.get() === 'unavailable' ? 'Ratings unavailable' : ''
         if ($notice.textContent !== text) $notice.textContent = text
+    }
+
+    const placeOf = (comic: Comic) => {
+        const picks = shelf.picks.get()
+        const shown =
+            picks.length && !shelf.showAll.get()
+                ? COMICS.filter(({ id }) => picks.includes(id))
+                : COMICS
+        const place = shown.indexOf(comic)
+        return place < 0 ? null : place
     }
 
     const cssVariables = [
@@ -80,9 +94,36 @@ export function Shelf({
                     trigger={[{ subscriber: shelf.status.subscribe, triggerFunction: paintNotice }]}
                     onMount={[paintNotice]}
                 />
+                <div className={styles.controls}>
+                    <ShowAllToggle
+                        picks={shelf.picks}
+                        showAll={shelf.showAll}
+                        onToggle={shelf.toggleShowAll}
+                    />
+                    <PickButton
+                        member={shelf.member}
+                        onOpen={shelf.openPicker}
+                        onHideFocused={() => {
+                            $title.focus({ preventScroll: true })
+                        }}
+                    />
+                </div>
             </header>
             <AvatarParade />
-            <ol className={styles.grid}>
+            <ol
+                className={styles.grid}
+                trigger={[
+                    {
+                        subscriber: shelf.rearranged.subscribe,
+                        triggerFunction: ($grid: HTMLElement) => {
+                            if (!shelf.rearranged.get()) return
+                            $grid.style.setProperty('--shelf-delay', '0s')
+                            $grid.style.setProperty('--shelf-fade-time', '0s')
+                        },
+                        runOnMount: true,
+                    },
+                ]}
+            >
                 {COMICS.map(
                     (
                         comic,
@@ -91,6 +132,8 @@ export function Shelf({
                         <ComicCard
                             comic={comic}
                             position={index + 1}
+                            place={() => placeOf(comic)}
+                            placeSources={[shelf.picks.subscribe, shelf.showAll.subscribe]}
                             shelf={shelf}
                             onRate={(score) => {
                                 shelf.rate(comic, score)
@@ -111,6 +154,12 @@ export function Shelf({
                 viewing={shelf.viewing}
                 load={shelf.loadVotes}
                 onClose={shelf.closeVotes}
+            />
+            <PicksDialog
+                picking={shelf.picking}
+                load={shelf.loadScheduledPicks}
+                onSave={shelf.savePicks}
+                onClose={shelf.closePicker}
             />
         </section>
     )

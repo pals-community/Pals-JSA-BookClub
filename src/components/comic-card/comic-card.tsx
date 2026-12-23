@@ -10,6 +10,8 @@ import { ScoreLine } from './score-line'
 export function ComicCard({
     comic,
     position,
+    place,
+    placeSources,
     shelf,
     onRate,
     onShowVotes,
@@ -61,6 +63,24 @@ export function ComicCard({
         if ($line.textContent !== error) $line.textContent = error
     }
 
+    const $cover = (
+        <img
+            className={styles.cover}
+            alt=""
+            decoding="async"
+            loading={position > SHELF_COLUMNS ? 'lazy' : 'eager'}
+            src={comic.cover}
+        />
+    ) as HTMLImageElement
+
+    const paintPlace = ($card: HTMLElement) => {
+        const at = place()
+        $card.hidden = at === null
+        if (at === null) return
+        $card.style.setProperty('--lamp-order', String(Math.min(at, LAMP_LAST_ORDER)))
+        $cover.loading = at < SHELF_COLUMNS ? 'eager' : 'lazy'
+    }
+
     const $rating = (
         <StarRating
             label={comic.title}
@@ -80,7 +100,7 @@ export function ComicCard({
     return (
         <li
             className={`${styles.card}${comic.id.startsWith('day-of-judgment') ? ` ${styles.judgment}` : ''}`}
-            style={`--lamp-order: ${Math.min(position - 1, LAMP_LAST_ORDER)}`}
+            trigger={[{ subscriber: placeSources, triggerFunction: paintPlace, runOnMount: true }]}
         >
             <div
                 className={styles.lamp}
@@ -91,15 +111,7 @@ export function ComicCard({
             </div>
             <div className={styles.frame}>
                 <div className={styles.mat}>
-                    <div className={styles.art}>
-                        <img
-                            className={styles.cover}
-                            alt=""
-                            decoding="async"
-                            loading={position > SHELF_COLUMNS ? 'lazy' : 'eager'}
-                            src={comic.cover}
-                        />
-                    </div>
+                    <div className={styles.art}>{$cover}</div>
                 </div>
             </div>
             <ComicCardTitle

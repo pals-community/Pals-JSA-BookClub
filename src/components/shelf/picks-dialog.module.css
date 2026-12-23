@@ -1,0 +1,174 @@
+.dialog {
+    composes: dialog from '../rating-dialog/rating-dialog.module.css';
+}
+
+.dialog[open] {
+    display: flex;
+    flex-direction: column;
+    width: min(44rem, calc(100% - 2rem));
+    height: min(46rem, calc(100dvh - 2rem));
+    max-height: none;
+    padding: 1.5rem;
+    color-scheme: dark;
+}
+
+.form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.actions {
+    composes: actions from '../rating-dialog/rating-dialog.module.css';
+    margin-top: auto;
+    padding-top: 0.9rem;
+}
+
+.error {
+    composes: error from '../rating-dialog/rating-dialog.module.css';
+}
+
+.title {
+    margin: 0;
+    font-family: var(--engraved-font);
+    font-size: 1.4rem;
+}
+
+.status {
+    margin: 0.6rem 0;
+    font-size: 0.9rem;
+}
+
+.status:empty {
+    margin: 0;
+}
+
+.fields {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fields:not([hidden]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-field-edge);
+}
+
+.week {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.week select {
+    min-height: 2.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-field-edge);
+    background: var(--color-wall);
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.count {
+    margin: 0;
+    color: var(--color-cream-soft);
+    font-size: 0.9rem;
+}
+
+.list {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    align-content: start;
+    gap: 1.1rem 0.8rem;
+    min-height: 9rem;
+    margin: 0;
+    padding: 0.9rem 0.4rem;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.issue {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 264 / 408;
+    margin-bottom: 0.2rem;
+    object-fit: cover;
+    outline: 1px solid var(--color-field-edge);
+}
+
+.issue:hover .cover {
+    outline-color: var(--color-cream);
+}
+
+.issue:active .cover {
+    filter: brightness(0.85);
+}
+
+.issue:has(input:checked) .cover {
+    outline: 3px solid var(--brass);
+}
+
+.issue:has(input:focus-visible) .cover {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+.issue input {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--brass);
+    cursor: pointer;
+}
+
+.number {
+    color: var(--color-cream-soft);
+}
+
+@media (max-height: 34rem) {
+    .dialog[open] {
+        height: auto;
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+    }
+
+    .form,
+    .fields:not([hidden]) {
+        flex: none;
+    }
+
+    .list {
+        flex: none;
+        height: 70dvh;
+    }
+}

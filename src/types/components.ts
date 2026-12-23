@@ -1,6 +1,6 @@
 import type { IUltraCompStateStateful } from 'ultra-light-js'
 import type { ShelfState } from '../components/shelf/shelf-state'
-import type { Comic, Member, Rating, Signal, Subscribe, Vote } from './types'
+import type { Comic, Member, Rating, ScheduledPicks, Signal, Subscribe, Vote } from './types'
 
 export type ShelfStatus = 'loading' | 'ready' | 'unavailable'
 
@@ -25,6 +25,10 @@ export interface ShelfSignals {
             string
         >
     >
+    picks: Signal<Comic['id'][]>
+    showAll: Signal<boolean>
+    picking: Signal<boolean>
+    rearranged: Signal<boolean>
 }
 
 export type ShelfCells = {
@@ -65,6 +69,8 @@ export interface ParadePortraitProps {
 export interface ComicCardProps {
     comic: Comic
     position: number
+    place: () => number | null
+    placeSources: Subscribe[]
     shelf: ShelfSignals
     onRate: (score: number) => void
     onShowVotes: () => void
@@ -147,6 +153,28 @@ export type RatingFormProps = Pick<
 export interface VotesDialogProps {
     viewing: Signal<Comic | null>
     load: (comic: Comic) => Promise<Vote[]>
+    onClose: () => void
+}
+
+export interface ShowAllToggleProps {
+    picks: Signal<Comic['id'][]>
+    showAll: Signal<boolean>
+    onToggle: () => void
+}
+
+export interface PickButtonProps {
+    member: Signal<Member | null>
+    onOpen: () => void
+    onHideFocused: () => void
+}
+
+export interface PicksDialogProps {
+    picking: Signal<boolean>
+    load: () => Promise<ScheduledPicks>
+    onSave: (
+        week: string,
+        comics: Comic['id'][],
+    ) => Promise<void>
     onClose: () => void
 }
 

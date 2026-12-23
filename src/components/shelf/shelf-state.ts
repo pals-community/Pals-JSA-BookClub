@@ -1,6 +1,14 @@
 import { ultraCompState } from 'ultra-light-js'
 import { loadMember, storeMember } from '../../domain/member-storage'
-import { checkClubCode, fetchRatings, fetchVotes, postRating } from '../../domain/ratings-api'
+import {
+    checkClubCode,
+    fetchPicks,
+    fetchRatings,
+    fetchScheduledPicks,
+    fetchVotes,
+    postPicks,
+    postRating,
+} from '../../domain/ratings-api'
 import type { DialogRequest, PendingRating, ShelfCells, ShelfStatus } from '../../types/components'
 import type { Comic, Member, Rating } from '../../types/types'
 import { failureMessage, isRefusedCode, isWrongCode } from '../../utils/api-errors'
@@ -9,6 +17,7 @@ import { memberKey } from '../../utils/rating-rules'
 export function createShelfState() {
     let latestLoad = 0
     let loading = false
+    let latestPicks = 0
 
     const load = async (shelf: ShelfCells) => {
         const id = ++latestLoad
@@ -23,6 +32,16 @@ export function createShelfState() {
             if (id === latestLoad) shelf.status.set('unavailable')
         } finally {
             if (id === latestLoad) loading = false
+        }
+    }
+
+    const loadPicks = async (shelf: ShelfCells) => {
+        const id = ++latestPicks
+        try {
+            const picks = await fetchPicks()
+            if (id === latestPicks) shelf.picks.set(picks)
+        } catch (err) {
+            console.warn('Could not load the picks:', err)
         }
     }
 
@@ -79,10 +98,25 @@ export function createShelfState() {
         return true
     }
 
+    const askForCode = (
+        shelf: ShelfCells,
+        member: Member,
+        err: unknown,
+    ) => {
+        remember(shelf, { name: member.name, code: '' })
+        shelf.request.set({
+            name: member.name,
+            code: '',
+            error: failureMessage(err),
+            pending: null,
+        })
+    }
+
     const signIn = async (
         shelf: ShelfCells,
         member: Member,
     ) => {
+        loadPicks(shelf)
         try {
             await checkClubCode(member.code)
         } catch (err) {
@@ -178,16 +212,56 @@ export function createShelfState() {
             const stillViewing = shelf.viewing.get()?.id === comic.id
             if (isWrongCode(err) && stillViewing && shelf.member.get()?.code === member.code) {
                 closeVotes(shelf)
-                remember(shelf, { name: member.name, code: '' })
-                shelf.request.set({
-                    name: member.name,
-                    code: '',
-                    error: failureMessage(err),
-                    pending: null,
-                })
+                askForCode(shelf, member, err)
             }
             throw err
         }
+    }
+
+    const toggleShowAll = (shelf: ShelfCells) => {
+        shelf.rearranged.set(true)
+        shelf.showAll.set(!shelf.showAll.get())
+    }
+
+    const openPicker = (shelf: ShelfCells) => {
+        shelf.picking.set(true)
+    }
+
+    const closePicker = (shelf: ShelfCells) => {
+        shelf.picking.set(false)
+    }
+
+    const asAdmin = async <T>(
+        shelf: ShelfCells,
+        send: (member: Member) => Promise<T>,
+    ) => {
+        const member = shelf.member.get()!
+        try {
+            return await send(member)
+        } catch (err) {
+            if (
+                isWrongCode(err) &&
+                shelf.picking.get() &&
+                shelf.member.get()?.code === member.code
+            ) {
+                closePicker(shelf)
+                askForCode(shelf, member, err)
+            }
+            throw err
+        }
+    }
+
+    const loadScheduledPicks = (shelf: ShelfCells) => asAdmin(shelf, fetchScheduledPicks)
+
+    const savePicks = async (
+        shelf: ShelfCells,
+        week: string,
+        comics: string[],
+    ) => {
+        const picks = await asAdmin(shelf, (member) => postPicks(member, week, comics))
+        latestPicks++
+        shelf.rearranged.set(true)
+        shelf.picks.set(picks)
     }
 
     return ultraCompState({
@@ -207,6 +281,10 @@ export function createShelfState() {
         >,
         request: null as DialogRequest | null,
         viewing: null as Comic | null,
+        picks: [] as string[],
+        showAll: false,
+        picking: false,
+        rearranged: false,
         signIn,
         rate,
         submitMember,
@@ -215,6 +293,11 @@ export function createShelfState() {
         showVotes,
         closeVotes,
         loadVotes,
+        toggleShowAll,
+        openPicker,
+        closePicker,
+        loadScheduledPicks,
+        savePicks,
     })
 }
 

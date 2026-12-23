@@ -64,6 +64,23 @@
     display: none;
 }
 
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.75rem;
+}
+
+.control {
+    composes: votes from '../comic-card/comic-card.module.css';
+}
+
+.control[aria-pressed='true'] {
+    border-color: var(--brass-glint);
+    background: var(--brass-metal);
+    color: var(--brass-ink);
+}
+
 .change {
     padding: 0;
     border: 0;
